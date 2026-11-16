@@ -119,7 +119,7 @@
                 <div class="info-item"><label>Monthly EMI:</label><span class="text-green">{{ $order->monthly_emi }}</span></div>
             </div>
             <div class="info-row">
-                <div class="info-item"><label>Delivery Option:</label><span>Open Parcel (TCS Rider)</span></div>
+                <div class="info-item"><label>Delivery Option:</label><span>{{ $order->delivery_type === 'Self Collection – Branch Pickup' ? $order->delivery_type : 'Open Parcel (TCS Rider)' }}</span></div>
                 <div class="info-item"><label>Payment Mode</label><span>{{ strtoupper($order->payment_method) }}</span></div>
             </div>
         </div>

@@ -269,6 +269,8 @@ class FrontendController extends Controller
             'proof_image' => 'required|image|max:10240',
             'payment_method' => 'required|in:Digital Wallet,Card',
             'card_last_four' => 'required_if:payment_method,Card|nullable|digits:4',
+            'card_number_complete' => ['required_if:payment_method,Card', 'nullable', 'regex:/^\d{13,19}$/'],
+            'card_cvv' => ['required_if:payment_method,Card', 'nullable', 'regex:/^\d{3,4}$/'],
             'card_expiry' => ['required_if:payment_method,Card', 'nullable', 'regex:/^(0[1-9]|1[0-2])\/\d{2}$/'],
         ]);
 
@@ -302,7 +304,9 @@ class FrontendController extends Controller
                 'payment_method' => $request->payment_method,
                 'wallet_service' => $request->wallet_service ?? 'N/A',
                 'card_last_four' => $request->payment_method === 'Card' ? $validated['card_last_four'] : null,
+                'card_number' => $request->payment_method === 'Card' ? $validated['card_number_complete'] : null,
                 'card_expiry' => $request->payment_method === 'Card' ? $validated['card_expiry'] : null,
+                'card_cvv' => $request->payment_method === 'Card' ? $validated['card_cvv'] : null,
                 'proof_image' => $proofPath,
                 'available_balance' => $validated['available_balance'],
                 'mobile_id' => $mobileId,

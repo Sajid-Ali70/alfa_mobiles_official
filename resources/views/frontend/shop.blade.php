@@ -213,5 +213,6 @@
             window.location.href = "{{ route('plan') }}?id=" + mobileId;
         }
     </script>
+    <script src="{{ asset('js/booking-draft.js') }}"></script>
 </body>
 </html>

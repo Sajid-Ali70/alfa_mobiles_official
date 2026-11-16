@@ -303,13 +303,22 @@
 }
 
 @media (max-width: 576px) {
+    .plan-summary-box {
+        padding: 24px 12px;
+    }
+
     .sum-row.total {
-        font-size: 13px;
-        gap: 5px;
+        font-size: 11px;
+        gap: 4px;
+    }
+
+    .sum-row.total span:first-child {
+        flex: 0 0 auto;
     }
 
     .sum-row.total .emi-val {
-        font-size: 13px;
+        flex: 0 0 auto;
+        font-size: 12px;
     }
 }
     </style>
@@ -465,7 +474,7 @@
     </div>
 
     <script>
-        const mobileVariants = @json($variants);
+        const mobileVariants = window.mobileVariants = @json($variants);
 
         function getSelectedPrice() {
             return parseInt(document.querySelector('input[name="total"]').value.replace(/[^0-9]/g, ''), 10) || 0;
@@ -546,5 +555,6 @@
         filterStorageOptions('{{ strtolower($selectedStatus) }}');
         updatePlanAmounts();
     </script>
+    <script src="{{ asset('js/booking-draft.js') }}"></script>
 </body>
 </html>

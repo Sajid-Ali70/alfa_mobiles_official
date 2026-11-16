@@ -261,13 +261,23 @@
                 <div class="section-container">
                     <span class="section-label">Delivery Type</span>
                     <div class="choice-box-list">
-                        <div class="choice-box active">
+                        <div class="choice-box active" onclick="selectChoice(this, 'selectedDelivery', 'Open Parcel via TCS Rider (Recommended)')">
                             <div class="radio-circle"></div>
                             <div class="d-flex gap-3 w-100">
                                 <i class="fas fa-box-open text-danger" style="font-size: 20px; margin-top: 2px;"></i>
                                 <div class="choice-text-wrap">
                                     <span class="choice-title">Open Parcel via TCS Rider (Recommended)</span>
                                     <span class="choice-desc">Open parcel and verify phone condition in front of TCS rider.</span>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="choice-box" onclick="selectChoice(this, 'selectedDelivery', 'Self Collection – Branch Pickup')">
+                            <div class="radio-circle"></div>
+                            <div class="d-flex gap-3 w-100">
+                                <i class="fas fa-store text-danger" style="font-size: 20px; margin-top: 2px;"></i>
+                                <div class="choice-text-wrap">
+                                    <span class="choice-title">Self Collection – Branch Pickup</span>
+                                    <span class="choice-desc">Collect your parcel from your nearest TCS branch and inspect the mobile phone before making payment</span>
                                 </div>
                             </div>
                         </div>
@@ -323,5 +333,6 @@
             document.getElementById(hiddenId).value = value;
         }
     </script>
+    <script src="{{ asset('js/booking-draft.js') }}"></script>
 </body>
 </html>

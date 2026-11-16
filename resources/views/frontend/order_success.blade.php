@@ -119,7 +119,7 @@
                 <div class="info-grid">
                     <div class="info-item">
                         <label>Delivery Option:</label>
-                        <span>Open Parcel (TCS Rider)</span>
+                        <span>{{ $order->delivery_type === 'Self Collection – Branch Pickup' ? $order->delivery_type : 'Open Parcel (TCS Rider)' }}</span>
                     </div>
                     <div class="info-item">
                         <label>Payment Mode:</label>
@@ -184,5 +184,6 @@
             <a href="{{ url('/') }}" class="btn-home">Back to Home</a>
         </div>
     </div>
+    <script src="{{ asset('js/booking-draft.js') }}"></script>
 </body>
 </html>

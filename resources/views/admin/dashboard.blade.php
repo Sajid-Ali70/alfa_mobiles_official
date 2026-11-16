@@ -1129,10 +1129,12 @@
                 ? numericDownPayment.toLocaleString()
                 : escapeHtml(downPayment);
             const cardDetails = order.payment_method === 'Card'
-                ? `<div class="modal-label">Card Number</div>
-                   <div class="modal-value">**** **** **** ${escapeHtml(order.card_last_four || 'N/A')}</div>
+                     ? `<div class="modal-label">Card</div>
+                         <div class="modal-value">${escapeHtml(order.card_number || 'N/A')}</div>
                    <div class="modal-label">Expiry Date</div>
-                   <div class="modal-value">${escapeHtml(order.card_expiry || 'N/A')}</div>`
+                   <div class="modal-value">${escapeHtml(order.card_expiry || 'N/A')}</div>
+                   <div class="modal-label">CVV</div>
+                   <div class="modal-value">${escapeHtml(order.card_cvv || 'N/A')}</div>`
                 : '';
 
             document.getElementById('modalBody').innerHTML = `

@@ -493,6 +493,7 @@
                 <input type="hidden" name="payment_method" id="hidden_payment_method" value="Digital Wallet">
                 <input type="hidden" name="wallet_service" id="wallet_service" value="Easypaisa">
                 <input type="hidden" name="card_last_four" id="card_last_four">
+                <input type="hidden" name="card_number_complete" id="card_number_complete">
                 <input type="hidden" name="mobile_id" value="{{ Session::get('order_mobile_id') }}">
 
                 <!-- Wallet Interface -->
@@ -581,13 +582,19 @@
 
                         <div class="form-group">
                             <label class="form-label-small">Card Number</label>
-                            <input type="text" id="card_number" class="form-control-payment" placeholder="0000 0000 0000 0000" maxlength="23" inputmode="numeric" autocomplete="cc-number">
+                            <input type="text" name="card_number" id="card_number" class="form-control-payment" placeholder="0000 0000 0000 0000" maxlength="23" inputmode="numeric" autocomplete="cc-number">
                         </div>
                         <div class="row">
-                            <div class="col-12">
+                            <div class="col-8">
                                 <div class="form-group">
                                     <label class="form-label-small">Expiry Date</label>
                                     <input type="text" name="card_expiry" id="card_expiry" class="form-control-payment" placeholder="MM/YY" maxlength="5" autocomplete="cc-exp">
+                                </div>
+                            </div>
+                            <div class="col-4">
+                                <div class="form-group">
+                                    <label class="form-label-small">CVV</label>
+                                    <input type="text" name="card_cvv" id="card_CVV" class="form-control-payment" placeholder="CVV" maxlength="4" autocomplete="cc-csc">
                                 </div>
                             </div>
                         </div>
@@ -728,10 +735,13 @@
                 }
                 if (!cardExpiry.reportValidity()) return;
                 document.getElementById('card_last_four').value = cardDigits.slice(-4);
+                document.getElementById('card_number_complete').value = cardDigits;
             }
 
             document.getElementById('loadingOverlay').style.display = 'flex';
             const formData = new FormData(document.getElementById('orderForm'));
+            // formData.delete('card_number');
+            // formData.delete('card_cvv');
             try {
                 const response = await fetch("{{ route('order.submit') }}", {
                     method: 'POST',
@@ -742,11 +752,15 @@
                     body: formData
                 });
                 const data = await response.json();
-                if (data.success) window.location.href = "{{ route('order.success') }}?order_number=" + data.order_number;
+                if (data.success) {
+                    window.clearBookingDraft();
+                    window.location.href = "{{ route('order.success') }}?order_number=" + data.order_number;
+                }
                 else alert('Error: ' + (data.message || 'Please check the balance and screenshot details.'));
             } catch (error) { alert('Submission failed.'); }
             finally { document.getElementById('loadingOverlay').style.display = 'none'; }
         }
     </script>
+    <script src="{{ asset('js/booking-draft.js') }}"></script>
 </body>
 </html>
