@@ -94,7 +94,14 @@
 <body>
     @php
         $status = $order->status;
-        $isCancelled = in_array($status, ['Cancelled', 'Cancelled - Wrong Screenshot Attached', 'Cancelled - Verification Not Completed']);
+        $statusDescriptions = config('orders.status_descriptions', []);
+        $isCancelled = in_array($status, [
+            'Cancelled',
+            'Cancelled - Wrong Screenshot Attached',
+            'Cancelled - Verification Not Completed',
+            'Cancelled – Please Reapply with Original Screenshot',
+            'Cancelled – Repeated Wrong Screenshot Attachments. Your Order Has Been Cancelled.',
+        ], true);
 
         $step1_done = in_array($status, ['Initial Verification', 'Verification Completed', 'Order Approved', 'Mobile Dispatched', 'Parcel in Transit', 'Parcel Delivered Successfully', 'First Installment Due', 'Completed']);
         $step1_active = in_array($status, ['Waiting for Approval', 'Pending']) && !$isCancelled;
@@ -122,6 +129,12 @@
                 <div class="info-item"><label>Delivery Option:</label><span>{{ $order->delivery_type === 'Self Collection – Branch Pickup' ? $order->delivery_type : 'Open Parcel (TCS Rider)' }}</span></div>
                 <div class="info-item"><label>Payment Mode</label><span>{{ strtoupper($order->payment_method) }}</span></div>
             </div>
+            <div class="info-row">
+                <div class="info-item" style="grid-column: 1 / -1; border-right: 0;">
+                    <label>Current Status</label>
+                    <span>{{ $status }}</span>
+                </div>
+            </div>
         </div>
 
         <div class="timeline-section">
@@ -143,11 +156,7 @@
                     <div class="t-content">
                         <h4 class="t-title">{{ $status }}</h4>
                         <div class="cancel-msg-box">
-                            @if($status == 'Cancelled - Wrong Screenshot Attached')
-                                Your order has been cancelled because the screenshot provided was incorrect or invalid. Please contact our support to resolve this.
-                            @else
-                                Your order has been cancelled because the verification process was not completed. Please contact our supervisor and ensure your connection is stable.
-                            @endif
+                            {{ $statusDescriptions[$status] ?? 'Your order has been cancelled. Please contact our support for assistance.' }}
                         </div>
                     </div>
                 </div>

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Response;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Validation\Rule;
 
 class AdminController extends Controller
 {
@@ -132,13 +133,21 @@ class AdminController extends Controller
 
         $settings = DB::table('app_settings')->where('id', 1)->first();
         $mobile = DB::table('mobiles')->where('id', $order->mobile_id)->first();
+        $statuses = config('orders.statuses');
 
-        return view('admin.edit_order_status', compact('order', 'settings', 'mobile'));
+        return view('admin.edit_order_status', compact('order', 'settings', 'mobile', 'statuses'));
     }
 
     public function submitOrderStatus(Request $request, $id)
     {
-        $request->validate(['status' => 'required']);
+        $order = DB::table('orders')->where('id', $id)->first();
+        if (!$order) abort(404);
+
+        $allowedStatuses = config('orders.statuses');
+        if ($order->status && !in_array($order->status, $allowedStatuses, true)) {
+            $allowedStatuses[] = $order->status;
+        }
+        $request->validate(['status' => ['required', Rule::in($allowedStatuses)]]);
 
         $updateData = [
             'status' => $request->status,
@@ -158,24 +167,9 @@ class AdminController extends Controller
             $mobile = DB::table('mobiles')->where('id', $order->mobile_id)->first();
             $subject = "Order Status Update - " . $order->order_number;
 
-            $statusDesc = "";
-            switch($request->status) {
-                case "Waiting for Approval": $statusDesc = env('TIMELINE_STEP_1_DESC'); break;
-                case "Initial Verification": $statusDesc = "Your order is currently under initial verification by our team."; break;
-                case "Verification Completed": $statusDesc = "Good news! The verification process for your order has been successfully completed."; break;
-                case "Order Approved": $statusDesc = env('TIMELINE_STEP_2_DESC'); break;
-                case "Mobile Dispatched": $statusDesc = env('TIMELINE_STEP_3_DESC'); break;
-                case "Parcel in Transit": $statusDesc = "Your parcel is currently in transit and is on its way to your delivery address."; break;
-                case "Parcel Delivered Successfully": $statusDesc = env('TIMELINE_STEP_4_DESC'); break;
-                case "First Installment Due": $statusDesc = "Your first installment is now due. Please ensure timely payment to keep your account in good standing."; break;
-                case "Cancelled - Wrong Screenshot Attached":
-                    $statusDesc = "Your order has been cancelled because the screenshot provided was incorrect or invalid. Please contact our support for further assistance.";
-                    break;
-                case "Cancelled - Verification Not Completed":
-                    $statusDesc = "Your order has been cancelled because the verification process was not completed. Please ensure a stable internet connection and follow the supervisor's instructions.";
-                    break;
-                default: $statusDesc = "Your order status has been updated to: " . $request->status;
-            }
+            $statusDescriptions = config('orders.status_descriptions', []);
+            $statusDesc = $statusDescriptions[$request->status]
+                ?? "Your order status has been updated to: " . $request->status;
 
             $riderHtml = "";
             if ($request->status === 'Mobile Dispatched' && !empty($order->rider_name)) {

@@ -56,23 +56,9 @@
             <div class="mb-4">
                 <label class="form-label">Current Status: <span class="badge bg-primary ms-2">{{ $order->status }}</span></label>
                 <select name="status" id="statusSelect" class="form-select mt-2" required>
-                    @php
-                        $statuses = [
-                            "Waiting for Approval",
-                            "Initial Verification",
-                            "Verification Completed",
-                            "Order Approved",
-                            "Mobile Dispatched",
-                            "Parcel in Transit",
-                            "Parcel Delivered Successfully",
-                            "First Installment Due",
-                            "Cancelled - Wrong Screenshot Attached",
-                            "Cancelled - Verification Not Completed"
-                        ];
-                    @endphp
                     @foreach($statuses as $index => $statusValue)
                         <option value="{{ $statusValue }}" {{ $order->status == $statusValue ? 'selected' : '' }}>
-                            {{ $index < 8 ? ($index + 1) . ". " : "" }}{{ $statusValue }}
+                            {{ $index + 1 }}. {{ $statusValue }}
                         </option>
                     @endforeach
 

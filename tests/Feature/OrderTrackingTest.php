@@ -262,6 +262,34 @@ class OrderTrackingTest extends TestCase
         $this->assertNull($order->card_cvv);
     }
 
+    public function test_admin_can_select_only_the_configured_order_statuses(): void
+    {
+        $this->insertOrder('AM-260103-1003');
+        $orderId = DB::table('orders')->where('order_number', 'AM-260103-1003')->value('id');
+        $adminSession = ['admin_logged_in' => true];
+
+        $editResponse = $this->withSession($adminSession)
+            ->get(route('admin.orders.edit_status', $orderId))
+            ->assertOk();
+
+        foreach (config('orders.statuses') as $status) {
+            $editResponse->assertSee($status);
+        }
+
+        $newStatus = 'Verification Not Completed – Please Contact Our Supervisor Again to Get Your Order Verified';
+        $this->withSession($adminSession)
+            ->post(route('admin.orders.submit_status', $orderId), ['status' => $newStatus])
+            ->assertRedirect(route('admin.orders.edit_status', $orderId));
+
+        $this->assertSame($newStatus, DB::table('orders')->where('id', $orderId)->value('status'));
+
+        $this->withSession($adminSession)
+            ->post(route('admin.orders.submit_status', $orderId), ['status' => 'Not a valid status'])
+            ->assertSessionHasErrors('status');
+
+        $this->assertSame($newStatus, DB::table('orders')->where('id', $orderId)->value('status'));
+    }
+
     protected function tearDown(): void
     {
         foreach ($this->testProofPaths as $proofPath) {
